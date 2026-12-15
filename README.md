@@ -1,23 +1,24 @@
-# Shwetansh
+# Shwetansh · Cybersecurity & AI
 
-I build Python tools for defensive security and machine learning. Two questions shape my projects. What evidence should trigger an alert? When should an application decline to make a prediction?
+I build tools that turn Windows security logs into alerts and serve computer vision models through Python APIs. I’m especially interested in where these fields overlap, from validating untrusted uploads to deciding when a model should withhold a result.
 
-## [Windows event correlation](https://github.com/Shwetansh0192/soc-home-lab)
+## Cybersecurity · [SOC home lab](https://github.com/Shwetansh0192/soc-home-lab)
 
-My SOC lab groups Windows logon failures by source IP and account. A Sigma rule selects event 4625, and a Python sliding window checks for five failures in five minutes. I use synthetic JSONL events so the detector can run locally without AWS credentials.
+Five failed logons in five minutes can signal an attack or a service using an old password. My Python detector groups Windows event 4625 by source IP and account so an analyst can investigate the pattern. The lab includes a Sigma rule, synthetic logs and an AWS network defined in Terraform.
 
-[Detector](https://github.com/Shwetansh0192/soc-home-lab/blob/main/scripts/analyze_events.py) · [Boundary tests](https://github.com/Shwetansh0192/soc-home-lab/blob/main/test_events.py) · [AWS network](https://github.com/Shwetansh0192/soc-home-lab/blob/main/terraform/main.tf)
+[Detection logic](https://github.com/Shwetansh0192/soc-home-lab/blob/main/scripts/analyze_events.py) · [Window boundary tests](https://github.com/Shwetansh0192/soc-home-lab/blob/main/test_events.py) · [Network configuration](https://github.com/Shwetansh0192/soc-home-lab/blob/main/terraform/main.tf)
 
-## [Image classification](https://github.com/Shwetansh0192/oral-screening)
+## AI · [Oral image classification](https://github.com/Shwetansh0192/oral-screening)
 
-My FastAPI research demo separates upload validation from inference. With no checkpoints, it returns a null probability. With both EfficientNet models loaded, it averages their class probabilities. The scores are uncalibrated and unsuitable for clinical decisions.
+I use PyTorch to train EfficientNet-B1 and B2 classifiers. The FastAPI service averages their scores when both are loaded. Without weights, it validates the upload and returns a null probability. This is a research demo with no clinical validation.
 
-[Inference API](https://github.com/Shwetansh0192/oral-screening/blob/main/backend/app.py) · [Training loop](https://github.com/Shwetansh0192/oral-screening/blob/main/ml/train.py) · [Upload tests](https://github.com/Shwetansh0192/oral-screening/blob/main/tests/test_api.py)
+[Training loop](https://github.com/Shwetansh0192/oral-screening/blob/main/ml/train.py) · [Inference API](https://github.com/Shwetansh0192/oral-screening/blob/main/backend/app.py) · [Upload tests](https://github.com/Shwetansh0192/oral-screening/blob/main/tests/test_api.py)
 
-## Tools
+## What I test
 
-| Area | Tools I use |
+| Question | Expected behavior |
 | --- | --- |
-| Detection engineering | Python, Sigma, Windows Security logs |
-| Cloud infrastructure | Terraform, AWS VPC, security groups |
-| Model serving | PyTorch, torchvision, FastAPI, Docker |
+| Can failures across different accounts trigger one alert? | Each source and account pair has its own window. |
+| Does a failure exactly five minutes later count? | Yes. One second later, the oldest event expires. |
+| Can a renamed text file pass as a PNG? | The API decodes the image and rejects invalid content. |
+| Can the demo generate a score without a model? | No. The response explicitly marks the score unavailable. |
