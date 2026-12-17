@@ -1,91 +1,84 @@
-# Shwetansh Kumar · Cybersecurity × Applied AI
+# Shwetansh Kumar
 
-Computer Science undergraduate (2026, Lovely Professional University). I build **defensive security tooling** and **ML inference services** in Python — from Windows event triage behind a segmented AWS VPC to EfficientNet ensembles with Grad-CAM explanations served over FastAPI.
+### Software engineering · Backend · Data · Applied AI · Security
 
-Currently deepening: detection engineering, cloud security, distributed systems, and LLM/agent workflows.
+Computer Science undergraduate (2026, Lovely Professional University, Punjab). I like building things end to end — APIs, data pipelines, interfaces and the infrastructure underneath — and I care about systems that are easy to test, reason about and hand over.
 
----
-
-## 01 · Watchtower — cloud SOC home lab
-
-**Python · FastAPI · SQLite · React · AWS · Terraform · Security Onion**
-
-A defensive monitoring lab: Terraform provisions the network, a FastAPI service normalises and deduplicates telemetry, and a React console handles triage.
-
-```
-Windows Event Log / Security Onion alert JSON
-              │
-              ▼
-  POST /api/import ── validate all records first (422 = atomic rollback)
-              │
-              ▼
-  normalise → SHA-256 digest → SQLite (UNIQUE digest = idempotent re-imports)
-              │
-              ▼
-  React console: severity mix · ATT&CK candidates · search/filter · triage notes
-```
-
-**What it does**
-
-- **Ingestion** — accepts Windows Security events (ECS-wrapped or raw) and Security Onion/Suricata alerts; normalises 8 event IDs (4624, 4625, 4719, 4720, 4728, 4732, 4740, 1102) and tags candidate MITRE ATT&CK techniques for analyst review. Unsupported or malformed records fail the whole batch.
-- **Triage** — `PATCH /api/alerts/{id}` persists status (`New` / `In review` / `Resolved`) and investigation notes. Demo seed data is tagged separately from imported records.
-- **Infrastructure** — VPC `10.42.0.0/16` with two public subnets (`monitoring`, `endpoints`) that do **not** auto-assign public IPs, one SG-to-SG rule on TCP/5044, default-deny elsewhere, and VPC Flow Logs to CloudWatch with a log-group-scoped IAM role.
-
-[`app.py`](https://github.com/Shwetansh0192/soc-home-lab/blob/main/app.py) · [`events.py`](https://github.com/Shwetansh0192/soc-home-lab/blob/main/events.py) · [`infra/main.tf`](https://github.com/Shwetansh0192/soc-home-lab/blob/main/infra/main.tf) · [`web/src.jsx`](https://github.com/Shwetansh0192/soc-home-lab/blob/main/web/src.jsx) · [`test_app.py`](https://github.com/Shwetansh0192/soc-home-lab/blob/main/test_app.py)
+My projects so far sit at different layers of the stack: a detection-engineering lab on AWS, an explainable computer-vision inference service, a Django ticketing platform, and data/ML coursework.
 
 ---
 
-## 02 · OraLens — oral image screening research prototype
-
-**PyTorch · EfficientNet-B1/B2 · Grad-CAM · FastAPI · React**
-
-End-to-end inference pipeline with explicit safety boundaries. No weights ship with the repo; without both checkpoints the API validates the upload and returns **no score** (no fabricated probabilities).
-
-```
-React client → FastAPI /api/analyze → limits + decode + re-encode
-             → EfficientNet-B1 (240²) ─┐
-             → EfficientNet-B2 (260²) ─┴→ mean positive-class probability
-             → Grad-CAM overlay (autograd, no forward hooks)
-```
-
-**What it does**
-
-- **Preprocessing** — JPEG/PNG only, ≤ 10 MB, ≥ 64 px per side, ≤ 16 MP, EXIF-orientation applied, resized in memory and never written to disk.
-- **Ensemble** — two independently trained classifiers; checkpoint loading uses `weights_only=True` and checks architecture and class order. Research band cuts at 0.35 / 0.65 are illustrative, not calibrated.
-- **Explainability** — per-model Grad-CAM generated from gradients of the positive logit with respect to the last feature map, averaged and returned as an overlay.
-- **Training** — `train.py` fine-tunes ImageNet-pretrained B1/B2 on `data/{train,val,test}/{negative,positive}` split by patient, keeps the best validation ROC-AUC checkpoint per model, and reports held-out accuracy, ROC-AUC, confusion matrix, sensitivity and specificity.
-
-> Research only — not a medical device. The CV's 99% / 0.9986 numbers came from a separate clinical dataset and are not reproduced in this repo.
-
-[`app.py`](https://github.com/Shwetansh0192/oral-screening/blob/main/app.py) · [`ml.py`](https://github.com/Shwetansh0192/oral-screening/blob/main/ml.py) · [`train.py`](https://github.com/Shwetansh0192/oral-screening/blob/main/train.py) · [`web/src.jsx`](https://github.com/Shwetansh0192/oral-screening/blob/main/web/src.jsx) · [`test_app.py`](https://github.com/Shwetansh0192/oral-screening/blob/main/test_app.py)
-
----
-
-## Toolbox
+## What I work with
 
 | Area | Tools |
 | --- | --- |
-| Languages | Python, C++, Java, Go, SQL, JavaScript |
-| Backend | FastAPI, REST, SQLite, Docker, AWS (VPC, EC2, IAM, CloudWatch), Terraform |
-| Detection & security | Windows Event Logs, Security Onion, Suricata, Sigma, MITRE ATT&CK |
-| ML | PyTorch, torchvision, scikit-learn, EfficientNet, Grad-CAM, BERT, diffusion models, multi-agent RL |
-| Frontend | React, Vite |
-
-## Engineering questions I test
-
-| Question | Result |
-| --- | --- |
-| Does one malformed record poison an import batch? | No — the whole batch is rejected and nothing is written. |
-| What happens when the same telemetry is re-imported? | SHA-256 digest is `UNIQUE`; duplicates are skipped and counted. |
-| Can the image API return a score without model weights? | No — it returns `dimensions` and `brightness` only. |
-| Does the Grad-CAM path work for both backbones? | Covered by tests that build real B1 and B2 models on random weights. |
-| Is any internet ingress opened by the Terraform? | No 0.0.0.0/0 rules; only TCP/5044 between the two security groups. |
+| Languages | Python, C++, Go, Java, SQL, JavaScript |
+| Backend & APIs | FastAPI, Django, REST, SQLite, MySQL, MongoDB, Docker, CI/CD |
+| Data & distributed systems | Hadoop, PySpark, Kafka, Airflow, batch/stream processing |
+| Cloud & infrastructure | AWS (VPC, EC2, IAM, CloudWatch), Terraform, Vercel, Cloudflare Workers, Git |
+| ML & AI | PyTorch, scikit-learn, EfficientNet, Grad-CAM, BERT, diffusion models, RAG, LLMOps, multi-agent RL (PettingZoo, Stable-Baselines3) |
+| Security | Windows Event Logs, Security Onion, Suricata, Sigma, MITRE ATT&CK |
+| Frontend | React, Vite, HTML/CSS |
 
 ---
 
-**Featured repos**
+## Selected projects
 
-| Repo | What's inside |
-| --- | --- |
-| [**soc-home-lab**](https://github.com/Shwetansh0192/soc-home-lab) | Watchtower SOC console, validated event ingestion, Terraform VPC + Flow Logs |
-| [**oral-screening**](https://github.com/Shwetansh0192/oral-screening) | OraLens EfficientNet ensemble, Grad-CAM, FastAPI, React client, training CLI |
+### Watchtower — cloud SOC home lab
+**Python · FastAPI · SQLite · React · Terraform · AWS**
+
+A defensive monitoring lab: Terraform provisions a segmented VPC with Flow Logs and default-deny security groups, a FastAPI service validates and normalises Windows / Security Onion telemetry, and a React console handles triage.
+
+- Atomic batch import: every record is validated before anything is written; invalid batches return 422.
+- Idempotent ingestion via SHA-256 digests with a `UNIQUE` constraint in SQLite; duplicates are reported, not duplicated.
+- Triage workflow (`New` → `In review` → `Resolved`) with investigation notes, search and severity filters.
+- Infrastructure keeps instances private (no auto-assigned public IPs) with a single SG-to-SG rule on TCP/5044.
+
+[`app.py`](https://github.com/Shwetansh0192/soc-home-lab/blob/main/app.py) · [`events.py`](https://github.com/Shwetansh0192/soc-home-lab/blob/main/events.py) · [`infra/main.tf`](https://github.com/Shwetansh0192/soc-home-lab/blob/main/infra/main.tf) · [`web/src.jsx`](https://github.com/Shwetansh0192/soc-home-lab/blob/main/web/src.jsx)
+
+### OraLens — oral image screening research prototype
+**PyTorch · EfficientNet-B1/B2 · Grad-CAM · FastAPI · React**
+
+End-to-end inference pipeline with explicit safety boundaries. No weights are bundled; without both checkpoints the API validates the upload and returns **no score** instead of inventing a probability.
+
+- Strict input handling: JPEG/PNG only, ≤ 10 MB, ≥ 64 px per side, ≤ 16 MP, EXIF-aware, processed in memory.
+- Soft-voting ensemble of EfficientNet-B1 (240²) and B2 (260²); checkpoint loading uses `weights_only=True` with architecture and class-order checks.
+- Grad-CAM overlays computed from autograd gradients on the last feature map — no forward hooks.
+- Training CLI fine-tunes from ImageNet weights on patient-separated folders and reports held-out accuracy, ROC-AUC and confusion matrix.
+
+> Research only — not a medical device. No clinical validation is included.
+
+[`app.py`](https://github.com/Shwetansh0192/oral-screening/blob/main/app.py) · [`ml.py`](https://github.com/Shwetansh0192/oral-screening/blob/main/ml.py) · [`train.py`](https://github.com/Shwetansh0192/oral-screening/blob/main/train.py) · [`web/src.jsx`](https://github.com/Shwetansh0192/oral-screening/blob/main/web/src.jsx)
+
+### InteliTicket — event ticketing platform
+**Python · Django**
+
+Online ticket booking and event management platform built with Django.
+
+[Repository](https://github.com/Shwetansh0192/InteliTicket)
+
+### Also explored
+- **Multi-agent RL** — cooperative and competitive PettingZoo environments trained with Stable-Baselines3, evaluated across seeds for stability.
+- **Generative AI & analytics simulations** — GenAI-assisted EDA, predictive modelling for delinquency risk, and structured prompt engineering with guardrails and human-in-the-loop review.
+
+---
+
+## How I build
+
+- **Validate at the boundary.** Untrusted input is checked, decoded and limited before it reaches model or database logic.
+- **Make operations repeatable.** Tests cover window boundaries, duplicate imports, malformed batches and fallback behaviour.
+- **Apply least privilege.** Default-deny security groups, scoped IAM policies, no credentials in source.
+- **State the limits.** Demos without weights don't emit predictions; infrastructure plans are reviewed before apply; research prototypes are labelled as such.
+
+## Education & certifications
+
+- **B.Tech, Computer Science and Engineering** — Lovely Professional University, Punjab (2026)
+- IBM AI Developer · DeepLearning.AI Generative AI for Software Development · Duke University LLMOps
+
+---
+
+<p>
+  <a href="mailto:shwetansh.0192@gmail.com">Email</a> ·
+  <a href="https://linkedin.com/in/shwetanshkumar">LinkedIn</a> ·
+  <a href="https://github.com/Shwetansh0192">GitHub</a>
+</p>
